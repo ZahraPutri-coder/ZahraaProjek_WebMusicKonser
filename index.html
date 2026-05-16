@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DEV/AID – Artist Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+  :root {
+    --pink: #e91e63;
+    --pink-dark: #c2185b;
+    --dark: #1a1a2e;
+    --darker: #12121f;
+    --card-bg: #1e1e30;
+    --text: #ffffff;
+    --text-muted: #999;
+    --nav-bg: #0d0d1a;
+    --footer-bg: #111122;
+    --accent: #e91e63;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Open Sans', sans-serif;
+    background: var(--darker);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    background: var(--nav-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 58px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+
+  .logo {
+    background: var(--pink);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    border-radius: 4px;
+  }
+  .logo span { font-weight: 400; opacity: .85; }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    list-style: none;
+  }
+  .nav-links li a {
+    color: #ccc;
+    text-decoration: none;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links li a:hover,
+  .nav-links li.active a { color: var(--pink); }
+  .nav-links li.active > a::before {
+    content: '— ';
+    color: var(--pink);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .nav-right .music-icon {
+    background: var(--pink);
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; cursor: pointer;
+  }
+  .nav-right .social-icons { display: flex; gap: 12px; }
+  .nav-right .social-icons a { color: #bbb; font-size: 14px; transition: color .2s; }
+  .nav-right .social-icons a:hover { color: var(--pink); }
+  .nav-right .hamburger { color: #ccc; font-size: 18px; cursor: pointer; display: none; }
+
+  /* ─── HERO ─── */
+  .hero {
+    background: linear-gradient(135deg, #b52a5b 0%, #7b1fa2 60%, #4a148c 100%);
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url('download.jpg') center/cover no-repeat;
+    opacity: .25;
+  }
+  .hero h1 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── MEMBERS SECTION ─── */
+  .members-section {
+    background: var(--dark);
+    padding: 70px 40px 80px;
+    text-align: center;
+  }
+  .members-section h2 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(22px, 4vw, 38px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .members-section h2 span { color: var(--pink); }
+  .members-section p.subtitle {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 48px;
+  }
+
+  .members-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    max-width: 960px;
+    margin: 0 auto 30px;
+  }
+
+  .member-card {
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .member-card img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    display: block;
+    transition: transform .4s ease;
+    filter: brightness(.85);
+  }
+  .member-card:hover img { transform: scale(1.06); filter: brightness(1); }
+
+  .member-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,.75));
+    padding: 30px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .member-socials {
+    display: flex; gap: 8px; margin-bottom: 6px;
+  }
+  .member-socials a {
+    color: #fff; font-size: 11px;
+    background: rgba(255,255,255,.12);
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
+  }
+  .member-socials a:hover { background: var(--pink); }
+  .member-socials.hidden { display: none; }
+
+  .member-info {
+    text-align: left;
+    margin-top: 12px;
+    padding: 6px 0 2px;
+  }
+  .member-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .member-line .dash {
+    width: 18px; height: 2px;
+    background: var(--pink);
+    flex-shrink: 0;
+  }
+  .member-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .member-name.pink { color: var(--pink); }
+  .member-role {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-left: 24px;
+    margin-top: 1px;
+  }
+
+  .carousel-dots {
+    display: flex; justify-content: center; gap: 6px; margin-top: 30px;
+  }
+  .carousel-dots span {
+    width: 28px; height: 3px;
+    background: var(--pink);
+    border-radius: 2px;
+    display: inline-block;
+    cursor: pointer;
+    opacity: .4;
+    transition: opacity .2s;
+  }
+  .carousel-dots span.active { opacity: 1; }
+
+  /* ─── SUBSCRIBE ─── */
+  .subscribe-section {
+    background: var(--darker);
+    padding: 70px 40px;
+  }
+  .subscribe-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 80px;
+  }
+  .subscribe-text h3 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--pink);
+    margin-bottom: 6px;
+  }
+  .subscribe-text p {
+    color: var(--text-muted);
+    font-size: 13px;
+    max-width: 240px;
+  }
+  .subscribe-form {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    max-width: 520px;
+    border: 1px solid #333;
+    border-radius: 30px;
+    overflow: hidden;
+    background: #1a1a2a;
+    align-self: center;
+  }
+  .subscribe-form .icon {
+    padding: 0 14px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .subscribe-form input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ccc;
+    font-size: 13px;
+    padding: 14px 0;
+    font-family: 'Open Sans', sans-serif;
+  }
+  .subscribe-form input::placeholder { color: #555; }
+  .subscribe-form button {
+    background: var(--pink);
+    border: none;
+    color: #fff;
+    padding: 14px 28px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background .2s;
+    border-radius: 0 30px 30px 0;
+  }
+  .subscribe-form button:hover { background: var(--pink-dark); }
+
+  /* ─── GALLERY STRIP ─── */
+  .gallery-strip {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    height: 130px;
+    overflow: hidden;
+  }
+  .gallery-strip .g-item {
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+  .gallery-strip .g-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform .4s, filter .3s;
+    filter: brightness(.7);
+  }
+  .gallery-strip .g-item:hover img { transform: scale(1.12); filter: brightness(1); }
+  .gallery-strip .g-item .g-label {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(233,30,99,.85);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  .gallery-strip .g-item:hover .g-label { opacity: 1; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--footer-bg);
+    padding: 50px 40px 20px;
+  }
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.5fr 1.5fr;
+    gap: 40px;
+    max-width: 1100px;
+    margin: 0 auto 40px;
+  }
+  .footer-brand .logo-footer {
+    background: var(--pink);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+  .footer-brand p {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.8;
+    max-width: 220px;
+    margin-bottom: 20px;
+  }
+  .footer-socials { display: flex; gap: 10px; }
+  .footer-socials a {
+    color: #888;
+    font-size: 13px;
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #333;
+    border-radius: 50%;
+    transition: color .2s, border-color .2s;
+  }
+  .footer-socials a:hover { color: var(--pink); border-color: var(--pink); }
+
+  .footer-col h4 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .footer-col h4::after {
+    content: '';
+    display: block;
+    width: 30px; height: 2px;
+    background: var(--pink);
+    margin-top: 6px;
+  }
+
+  .download-badges { display: flex; flex-direction: column; gap: 10px; }
+  .download-badges a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #1e1e30;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 8px 12px;
+    text-decoration: none;
+    color: #ccc;
+    font-size: 12px;
+    transition: border-color .2s, background .2s;
+  }
+  .download-badges a:hover { border-color: var(--pink); background: #252538; }
+  .download-badges a i { font-size: 20px; color: #aaa; }
+  .download-badges a span { font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 700; }
+
+  .recent-posts { display: flex; flex-direction: column; gap: 14px; }
+  .recent-post { display: flex; gap: 10px; align-items: flex-start; }
+  .recent-post img {
+    width: 50px; height: 50px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .recent-post-text p {
+    font-size: 11px; color: #ccc; line-height: 1.5; margin-bottom: 3px;
+  }
+  .recent-post-text span { font-size: 10px; color: var(--pink); }
+
+  .contact-info { display: flex; flex-direction: column; gap: 10px; }
+  .contact-item { display: flex; gap: 10px; align-items: flex-start; }
+  .contact-item i { color: var(--pink); font-size: 12px; margin-top: 3px; flex-shrink: 0; }
+  .contact-item span { font-size: 11px; color: #bbb; line-height: 1.6; }
+
+  .footer-bottom {
+    text-align: center;
+    border-top: 1px solid #222;
+    padding-top: 20px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .footer-bottom a { color: var(--pink); text-decoration: none; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .members-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .gallery-strip { grid-template-columns: repeat(4, 1fr); height: 200px; }
+    .subscribe-inner { flex-direction: column; gap: 30px; }
+    .subscribe-form { max-width: 100%; }
+  }
+
+  @media (max-width: 700px) {
+    nav { padding: 0 16px; }
+    .nav-links { display: none; }
+    .nav-right .social-icons { display: none; }
+    .nav-right .hamburger { display: block; }
+    .members-section { padding: 50px 20px; }
+    .subscribe-section { padding: 50px 20px; }
+    footer { padding: 40px 20px 20px; }
+    .footer-top { grid-template-columns: 1fr; }
+    .gallery-strip { grid-template-columns: repeat(4, 1fr); height: 180px; }
+  }
+
+  @media (max-width: 480px) {
+    .members-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .gallery-strip { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* ─── MOBILE NAV MENU ─── */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 58px; left: 0; right: 0;
+    background: var(--nav-bg);
+    flex-direction: column;
+    padding: 20px 24px;
+    gap: 16px;
+    z-index: 999;
+    border-top: 1px solid #222;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    color: #ccc;
+    text-decoration: none;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 6px 0;
+    border-bottom: 1px solid #1a1a2a;
+    transition: color .2s;
+  }
+  .mobile-menu a:hover { color: var(--pink); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">DEV<span>/</span>AID</div>
+  <ul class="nav-links">
+    <li class="active"><a href="#">Home</a></li>
+    <li><a href="#">Albums</a></li>
+    <li><a href="#">Our Band</a></li>
+    <li><a href="#">Tour</a></li>
+    <li><a href="#">Gallery</a></li>
+    <li><a href="#">Shop</a></li>
+    <li><a href="#">Blog</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="music-icon"><i class="fas fa-music"></i></div>
+    <div class="social-icons">
+      <a href="#"><i class="fab fa-facebook-f"></i></a>
+      <a href="#"><i class="fab fa-twitter"></i></a>
+      <a href="#"><i class="fab fa-pinterest-p"></i></a>
+      <a href="#"><i class="fab fa-instagram"></i></a>
+      <a href="#"><i class="fab fa-youtube"></i></a>
+    </div>
+    <div class="hamburger" id="hamburger"><i class="fas fa-bars"></i></div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#">Home</a>
+  <a href="#">Albums</a>
+  <a href="#">Our Band</a>
+  <a href="#">Tour</a>
+  <a href="#">Gallery</a>
+  <a href="#">Shop</a>
+  <a href="#">Blog</a>
+  <a href="#">Contact</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>CORTIS</h1>
+</section>
+
+<!-- MEMBERS -->
+<section class="members-section">
+  <h2>TALENTED <span>MEMBERS</span></h2>
+  <p class="subtitle">Our band members</p>
+
+  <!-- Row 1 -->
+  <div class="members-grid">
+    <!-- Member 1 -->
+    <div class="member-card">
+      <img src="cortis999.jpg">
+      <div class="member-overlay">
+        <div class="member-socials">
+          <a href="#"><i class="fab fa-soundcloud"></i></a>
+          <a href="#"><i class="fab fa-spotify"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+        </div>
+      </div>
+      <div class="member-info">
+        <div class="member-line"><div class="dash"></div><span class="member-name">DAVID</span></div>
+        <div class="member-role">Main Vocal</div>
+      </div>
+    </div>
+    <!-- Member 2 -->
+    <div class="member-card">
+      <img src="251129 CORTIS _ MAMA AWARDS.jpg" style="filter:brightness(.7) hue-rotate(300deg) saturate(1.5)"/>
+      <div class="member-overlay">
+        <div class="member-socials hidden"></div>
+      </div>
+      <div class="member-info">
+        <div class="member-line"><div class="dash"></div><span class="member-name pink">ZAVED RICHARD</span></div>
+        <div class="member-role">Drummer</div>
+      </div>
+    </div>
+    <!-- Member 3 -->
+    <div class="member-card">
+      <img src="Number_i、東京ドームで全12組の大トリ飾る ノンストップ7曲披露に観客熱狂【MUSIC EXPO LIVE 2025】【モデルプレス＝2025_11_04】岸優太・平野紫耀・神宮寺勇太か___.jpg" alt="Bravo"/>
+      <div class="member-overlay"></div>
+      <div class="member-info">
+        <div class="member-line"><div class="dash"></div><span class="member-name">BRAVO</span></div>
+        <div class="member-role">DJ</div>
+      </div>
+    </div>
+    <!-- Member 4 -->
+    <div class="member-card">
+      <img src="keonho -cortis.jpg" alt="Sonya"/>
+      <div class="member-overlay"></div>
+      <div class="member-info">
+        <div class="member-line"><div class="dash"></div><span class="member-name">KEONHO</span></div>
+        <div class="member-role">Guitarist</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2 -->
+  <div class="members-grid">
+    <!-- Member 5 -->
+    <div class="member-card">
+      <img src="WhatsApp Image 2026-05-16 at 10.27.44.jpeg" alt="Roxy"/>
+      <div class="member-overlay"></div>
+      <div class="member-info">
+        <div class="member-line"><div class="dash"></div><span class="member-name">SEONGHYEON</span></div>
+        <div class="member-role">Main Vocal</div>
+      </div>
+    </div>
+    <!-- Member 6 -->
+    <div class="member-card">
+      <img src="WhatsApp Image 2026-05-16 at 10.44.12.jpeg" alt="Tomas"/>
+      <div class="member-overlay"></div>
+      <div class="member-info">
+        <div class="member-line"><div class="dash"></div><span class="member-name">JUHOON</span></div>
+        <div class="member-role">Drummer</div>
+      </div>
+    </div>
+    <!-- Member 7 -->
+    <div class="member-card">
+      <img src="WhatsApp Image 2026-05-16 at 10.40.59.jpeg" alt="Chily"/>
+      <div class="member-overlay"></div>
+      <div class="member-info">
+        <div class="member-line"><div class="dash"></div><span class="member-name">JAMES</span></div>
+        <div class="member-role">DJ</div>
+      </div>
+    </div>
+    <!-- Member 8 -->
+    <div class="member-card">
+      <img src="WhatsApp Image 2026-05-16 at 10.47.02.jpeg" alt="Monika"/>
+      <div class="member-overlay"></div>
+      <div class="member-info">
+        <div class="member-line"><div class="dash"></div><span class="member-name">MARTIN
+        </span></div>
+        <div class="member-role">Guitarist</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="carousel-dots">
+    <span class="active"></span>
+    <span></span>
+    <span></span>
+  </div>
+</section>
+
+<!-- SUBSCRIBE -->
+<section class="subscribe-section">
+  <div class="subscribe-inner">
+    <div class="subscribe-text">
+      <h3>Subscribe</h3>
+      <p>Sign up for new releases to your inbox every month</p>
+    </div>
+    <div class="subscribe-form">
+      <span class="icon"><i class="fas fa-envelope"></i></span>
+      <input type="email" placeholder="Email Address"/>
+      <button>Subscribe</button>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY STRIP -->
+<div class="gallery-strip">
+  <div class="g-item">
+    <img src="CORTIS _ What You Want_.jpg" alt=""/>
+  </div>
+  <div class="g-item">
+    <img src="COLOR OUTSIDE THE LINES album cover CD.jpg" alt=""/>
+  </div>
+  <div class="g-item">
+    <img src="CORTIS (@cortis_bighit) on X.jpg" lt=""/>
+    <span class="g-label">@plugindesigns</span>
+  </div>
+  <div class="g-item">
+    <img src="download (2).jpg" alt=""/>
+  </div>
+  <div class="g-item">
+    <img src="CORTIS (1).jpg" alt=""/>
+  </div>
+  <div class="g-item">
+    <img src="CORTIS (@cortis_bighit) on X.jpg" alt=""/>
+  </div>
+  <div class="g-item">
+    <img src="cortis999.jpg" alt=""/>
+  </div>
+  <div class="g-item">
+    <img src="251129 CORTIS _ MAMA AWARDS.jpg" alt=""/>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+
+    <!-- Brand -->
+    <div class="footer-brand">
+      <div class="logo-footer">DEV<span style="font-weight:400;opacity:.85">/</span>AID</div>
+      <p>We provide great quality of Hip Hop music, dj party, rock music and music festivals. A man should hear a little music, read a little poetry.</p>
+      <div class="footer-socials">
+        <a href="#"><i class="fab fa-soundcloud"></i></a>
+        <a href="#"><i class="fab fa-spotify"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+      </div>
+    </div>
+
+    <!-- Download -->
+    <div class="footer-col">
+      <h4>Download</h4>
+      <div class="download-badges">
+        <a href="#">
+          <i class="fab fa-google-play"></i>
+          <div><span>GET IT ON</span><br/><span style="font-size:13px;color:#eee">Google Play</span></div>
+        </a>
+        <a href="#">
+          <i class="fab fa-apple"></i>
+          <div><span>DOWNLOAD ON THE</span><br/><span style="font-size:13px;color:#eee">App Store</span></div>
+        </a>
+        <a href="#">
+          <i class="fab fa-amazon"></i>
+          <div><span>GET IT ON</span><br/><span style="font-size:13px;color:#eee">amazon.com</span></div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Recent Posts -->
+    <div class="footer-col">
+      <h4>Recent Post</h4>
+      <div class="recent-posts">
+        <div class="recent-post">
+          <img src="251129 CORTIS _ MAMA AWARDS.jpg" alt=""/>
+          <div class="recent-post-text">
+            <p>Aenean facilisis id neque malesuadais suscipit</p>
+            <span>26 June 2018</span>
+          </div>
+        </div>
+        <div class="recent-post">
+          <img src="★﹐𝘄𝗲'𝗿𝗲 𝗼𝗻 𝗮 𝗝𝗼𝘆𝗥𝗶𝗱𝗲．﹗﹑.jpg" alt=""/>
+          <div class="recent-post-text">
+            <p>Aenean facilisis id neque malesuadais suscipit</p>
+            <span>22 June 2018</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Info -->
+    <div class="footer-col">
+      <h4>Contact Info</h4>
+      <div class="contact-info">
+        <div class="contact-item">
+          <i class="fas fa-map-marker-alt"></i>
+          <span>ADDRESS: 55 Green Tower, Street Name New York City, USA</span>
+        </div>
+        <div class="contact-item">
+          <i class="fas fa-phone"></i>
+          <span>PHONE: +88 091 444 137</span>
+        </div>
+        <div class="contact-item">
+          <i class="fas fa-envelope"></i>
+          <span>EMAIL: info@themerocket.com</span>
+        </div>
+        <div class="contact-item">
+          <i class="fas fa-globe"></i>
+          <span>WEBSITE: www.themerocket.com</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    <p>© Copyright 2018 <a href="#">Themerocket</a> All Rights Reserved.</p>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu toggle
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+    hamburger.querySelector('i').classList.toggle('fa-bars');
+    hamburger.querySelector('i').classList.toggle('fa-times');
+  });
+
+  // Carousel dots
+  document.querySelectorAll('.carousel-dots span').forEach((dot, i) => {
+    dot.addEventListener('click', () => {
+      document.querySelectorAll('.carousel-dots span').forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+    });
+  });
+
+  // Subscribe button
+  document.querySelector('.subscribe-form button').addEventListener('click', () => {
+    const input = document.querySelector('.subscribe-form input');
+    if (input.value && input.value.includes('@')) {
+      input.value = '';
+      input.placeholder = '✓ Subscribed! Thank you.';
+      setTimeout(() => input.placeholder = 'Email Address', 3000);
+    } else {
+      input.style.borderLeft = '3px solid var(--pink)';
+      input.placeholder = 'Please enter a valid email';
+      setTimeout(() => {
+        input.style.borderLeft = '';
+        input.placeholder = 'Email Address';
+      }, 2500);
+    }
+  });
+</script>
+</body>
+</html>
